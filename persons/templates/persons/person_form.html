@@ -1,0 +1,44 @@
+{% extends 'persons/base.html' %}
+
+{% block content %}
+  <article class="panel">
+    <header class="panel__header">
+      <h2>{{ form_title }}</h2>
+      <p>
+        Completa los datos personales. El segundo nombre es opcional.
+      </p>
+    </header>
+    <div class="panel__body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="field {% if field.name == 'last_names' or field.name == 'email' or field.name == 'photo' %}field--full{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.name == 'photo' %}
+                <small class="field-help">
+                  JPG o PNG, tamaño máximo 2 MB.
+                </small>
+              {% endif %}
+              {% if field.errors %}
+                <div class="field-error">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="form-actions">
+          {% if cancel_url %}
+            <a class="btn btn--secondary" href="{{ cancel_url }}">Cancelar</a>
+          {% endif %}
+          <button class="btn" type="submit">{{ submit_label }}</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

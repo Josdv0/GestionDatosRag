@@ -1,0 +1,167 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Aplicación Django para gestionar datos personales."
+    />
+    <title>{{ page_title|default:"Gestión de Datos Personales" }}</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'persons/images/favicon.svg' %}"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="{% static 'persons/images/favicon.svg' %}"
+    />
+    <script>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem("crud-theme");
+          const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
+            .matches
+            ? "dark"
+            : "light";
+          document.documentElement.dataset.theme =
+            savedTheme === "dark" || savedTheme === "light"
+              ? savedTheme
+              : systemTheme;
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="{% static 'persons/css/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'persons/css/design-system.css' %}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+        <div class="brand">
+          <span class="brand__icon" aria-hidden="true">GD</span>
+          <div>
+            <strong>Gestión de Datos</strong>
+            <small>Personales</small>
+          </div>
+        </div>
+
+        <nav class="menu">
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}"
+            href="{{ service_home_url }}"
+          >
+            <span aria-hidden="true">⌂</span> Página principal
+          </a>
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'person-create' %}is-active{% endif %}"
+            href="{{ service_create_url }}"
+          >
+            <span aria-hidden="true">＋</span> Crear persona
+          </a>
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'person-modify' or request.resolver_match.url_name == 'person-update' %}is-active{% endif %}"
+            href="{{ service_modify_url }}"
+          >
+            <span aria-hidden="true">✎</span> Modificar datos
+          </a>
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'person-consult' %}is-active{% endif %}"
+            href="{{ service_consult_url }}"
+          >
+            <span aria-hidden="true">⌕</span> Consultar datos
+          </a>
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'natural-query' %}is-active{% endif %}"
+            href="{{ service_rag_url }}"
+          >
+            <span aria-hidden="true">◉</span> Consulta con IA
+          </a>
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'person-delete-list' or request.resolver_match.url_name == 'person-delete' %}is-active{% endif %}"
+            href="{{ service_delete_url }}"
+          >
+            <span aria-hidden="true">×</span> Eliminar personas
+          </a>
+          <a
+            class="menu__item {% if request.resolver_match.url_name == 'activity-log' %}is-active{% endif %}"
+            href="{{ service_log_url }}"
+          >
+            <span aria-hidden="true">≡</span> Historial de actividad
+          </a>
+        </nav>
+
+        <div class="sidebar__footer">
+          <span class="status-dot" aria-hidden="true"></span>
+          Datos guardados en base de datos
+        </div>
+      </aside>
+      <button
+        class="sidebar-overlay"
+        id="sidebar-overlay"
+        type="button"
+        aria-label="Cerrar menú"
+        tabindex="-1"
+      ></button>
+
+      <main class="main">
+        <header class="topbar">
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            ☰
+          </button>
+          <div class="topbar__title">
+            <p class="eyebrow">Gestión de datos personales</p>
+            <h1>{{ page_title|default:"Gestión de Datos Personales" }}</h1>
+          </div>
+          <div class="topbar__actions">
+            <button
+              class="theme-toggle"
+              id="theme-toggle"
+              type="button"
+              aria-label="Cambiar a modo oscuro"
+              title="Cambiar tema"
+            >
+              <span aria-hidden="true" id="theme-icon">☾</span>
+            </button>
+            <div class="person-count" aria-live="polite">
+              <strong>{{ person_count }}</strong>
+              <span>personas</span>
+            </div>
+            {% if request.user.is_authenticated %}
+              <div class="user-session">
+                <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+                <form method="post" action="{% url 'account_logout' %}">
+                  {% csrf_token %}
+                  <button type="submit">Cerrar sesión</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </header>
+
+        <section class="content">
+          {% if messages %}
+            <div class="messages" aria-live="polite">
+              {% for message in messages %}
+                <div class="message message--{{ message.tags }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% block content %}{% endblock %}
+        </section>
+      </main>
+    </div>
+
+    <script src="{% static 'persons/js/app.js' %}"></script>
+  </body>
+</html>

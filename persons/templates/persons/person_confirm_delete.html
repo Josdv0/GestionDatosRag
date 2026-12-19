@@ -1,0 +1,27 @@
+{% extends 'persons/base.html' %}
+
+{% block content %}
+  <article class="panel panel--narrow">
+    <header class="panel__header">
+      <h2>Confirmar eliminación</h2>
+      <p>Esta acción no se puede deshacer.</p>
+    </header>
+    <div class="panel__body">
+      <p>
+        ¿Seguro que quieres borrar a
+        <strong>{{ object.full_name }}</strong>
+        con documento <strong>{{ object.document_number }}</strong>?
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+          <a
+            class="btn btn--secondary"
+            href="{% url 'persons:person-delete-list' %}"
+          >Cancelar</a>
+          <button class="btn btn--danger" type="submit">Borrar persona</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

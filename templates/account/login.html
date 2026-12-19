@@ -1,0 +1,89 @@
+{% load static socialaccount %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión — Gestión de Datos Personales</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'persons/images/favicon.svg' %}"
+    />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("crud-theme");
+          const system = window.matchMedia("(prefers-color-scheme: dark)")
+            .matches
+            ? "dark"
+            : "light";
+          document.documentElement.dataset.theme =
+            saved === "dark" || saved === "light" ? saved : system;
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="{% static 'persons/css/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'persons/css/design-system.css' %}" />
+  </head>
+  <body class="login-page">
+    <main class="login-card">
+      <div class="brand brand--login">
+        <span class="brand__icon" aria-hidden="true">GD</span>
+        <div>
+          <strong>Gestión de Datos</strong>
+          <small>Personales</small>
+        </div>
+      </div>
+      <h1>Iniciar sesión</h1>
+      <p>
+        Accede con tu cuenta empresarial mediante Microsoft Entra ID.
+      </p>
+      {% if microsoft_configured %}
+        <a
+          class="btn microsoft-login"
+          href="{% provider_login_url 'microsoft' %}"
+        >
+          Continuar con Microsoft
+        </a>
+      {% else %}
+        <div class="sso-warning">
+          <strong>Configuración pendiente</strong>
+          <span>
+            Falta configurar el ID y el secreto de Microsoft Entra ID.
+            Ejecuta <code>configurar-entra.cmd</code> en el proyecto.
+          </span>
+        </div>
+      {% endif %}
+      {% if debug %}
+        <div class="local-login">
+          <div class="local-login__divider">
+            <span>Acceso local de desarrollo</span>
+          </div>
+          <form method="post" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if redirect_field_value %}
+              <input
+                type="hidden"
+                name="{{ redirect_field_name }}"
+                value="{{ redirect_field_value }}"
+              />
+            {% endif %}
+            <button class="btn btn--secondary local-login__submit" type="submit">
+              Iniciar sesión local
+            </button>
+          </form>
+          <small>
+            Ejecuta <code>crear-admin.cmd</code> para crear el usuario local.
+          </small>
+        </div>
+      {% endif %}
+      <small class="login-card__help">
+        El acceso está protegido por inicio de sesión único (SSO).
+      </small>
+    </main>
+  </body>
+</html>

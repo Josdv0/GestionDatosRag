@@ -1,0 +1,98 @@
+{% extends 'persons/base.html' %}
+
+{% block content %}
+  <article class="panel">
+    <header class="panel__header">
+      <h2>Consulta con inteligencia artificial</h2>
+      <p>
+        Escribe una pregunta en español. El flujo n8n revisa los datos registrados
+        y devuelve una respuesta basada en ellos.
+      </p>
+      {% if n8n_configured %}
+        <span class="integration-status integration-status--ready">
+          <span aria-hidden="true"></span> n8n configurado
+        </span>
+      {% else %}
+        <span class="integration-status integration-status--local">
+          <span aria-hidden="true"></span> n8n no configurado
+        </span>
+      {% endif %}
+      {% if n8n_api_configured %}
+        <span class="integration-status integration-status--ready">
+          <span aria-hidden="true"></span> API de datos habilitada
+        </span>
+      {% else %}
+        <span class="integration-status integration-status--local">
+          <span aria-hidden="true"></span> API de datos sin token
+        </span>
+      {% endif %}
+      <div class="n8n-editor-actions">
+        <a
+          class="btn btn--secondary"
+          href="{{ n8n_editor_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir la interfaz de n8n en una nueva pestaña"
+        >
+          Abrir n8n
+        </a>
+      </div>
+    </header>
+    <div class="panel__body natural-layout">
+      <div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="field">
+            <label for="natural-command">Pregunta</label>
+            <textarea
+              id="natural-command"
+              name="command"
+              required
+              placeholder="Ejemplo: ¿Cuál es el empleado más joven registrado?"
+            >{{ command|default:'' }}</textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">
+              Consultar con n8n
+            </button>
+          </div>
+        </form>
+      </div>
+      <aside>
+        <div class="natural-result">
+          <strong>Respuesta de n8n</strong>
+          {% if result %}
+            {{ result }}
+          {% elif error %}
+            <span class="field-error">{{ error }}</span>
+          {% else %}
+            La respuesta aparecerá aquí después de enviar la pregunta.
+          {% endif %}
+        </div>
+        <div class="examples" aria-label="Ejemplos">
+          <button
+            class="example-chip"
+            type="button"
+            data-command="¿Cuál es el empleado más joven registrado?"
+          >
+            ¿Cuál es el empleado más joven registrado?
+          </button>
+          <button
+            class="example-chip"
+            type="button"
+            data-command="¿Cuáles son los datos de la persona registrada?"
+          >
+            ¿Cuáles son los datos de la persona registrada?
+          </button>
+          <button
+            class="example-chip"
+            type="button"
+            data-command="¿Cuántas personas hay registradas?"
+          >
+            ¿Cuántas personas hay registradas?
+          </button>
+        </div>
+      </aside>
+    </div>
+  </article>
+{% endblock %}

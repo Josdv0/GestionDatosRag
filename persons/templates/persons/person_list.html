@@ -1,0 +1,65 @@
+{% extends 'persons/base.html' %}
+
+{% block content %}
+  <article class="panel">
+    <header class="panel__header">
+      <h2>
+        {% if mode == 'modify' %}
+          Selecciona una persona para modificar
+        {% elif mode == 'delete' %}
+          Selecciona una persona para borrar
+        {% else %}
+          Consultar personas
+        {% endif %}
+      </h2>
+      <p>
+        {% if mode == 'consult' %}
+          Busca por nombre, documento, fecha de nacimiento, género,
+          correo electrónico o celular.
+        {% elif mode == 'modify' %}
+          Usa el enlace Editar para actualizar los datos.
+        {% else %}
+          La eliminación requiere confirmación y queda registrada en el log.
+        {% endif %}
+      </p>
+    </header>
+    <div class="panel__body">
+      {% if mode == 'consult' %}
+        <form class="toolbar" method="get">
+          <input
+            name="q"
+            type="search"
+            value="{{ query }}"
+            placeholder="Escribe un dato para buscar…"
+          />
+          <button class="btn" type="submit">Buscar</button>
+          {% if query %}
+            <a class="btn btn--secondary" href="{% url 'persons:person-consult' %}">
+              Limpiar
+            </a>
+          {% endif %}
+        </form>
+      {% endif %}
+
+      {% include 'persons/partials/person_table.html' %}
+
+      {% if is_paginated %}
+        <nav class="pagination" aria-label="Paginación">
+          {% if page_obj.has_previous %}
+            <a
+              class="btn btn--secondary"
+              href="?q={{ query }}&page={{ page_obj.previous_page_number }}"
+            >Anterior</a>
+          {% endif %}
+          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a
+              class="btn btn--secondary"
+              href="?q={{ query }}&page={{ page_obj.next_page_number }}"
+            >Siguiente</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}

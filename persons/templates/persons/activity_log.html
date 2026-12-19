@@ -1,0 +1,104 @@
+{% extends 'persons/base.html' %}
+
+{% block content %}
+  <article class="panel">
+    <header class="panel__header">
+      <h2>Historial de actividad</h2>
+      <p>Consulta las operaciones realizadas y filtra por documento o fecha.</p>
+    </header>
+    <div class="panel__body">
+      <form class="toolbar log-toolbar" method="get">
+        <div class="field">
+          <label for="log-document-type">Tipo de documento</label>
+          <select id="log-document-type" name="document_type">
+            <option value="">Todos</option>
+            {% for value, label in document_types %}
+              <option
+                value="{{ value }}"
+                {% if document_type == value %}selected{% endif %}
+              >
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="log-document-number">Nro. documento</label>
+          <input
+            id="log-document-number"
+            name="document_number"
+            value="{{ document_number }}"
+            inputmode="numeric"
+          />
+        </div>
+        <div class="field">
+          <label for="log-date">Fecha de transacción</label>
+          <input
+            id="log-date"
+            name="transaction_date"
+            type="date"
+            value="{{ transaction_date }}"
+          />
+        </div>
+        <button class="btn" type="submit">Aplicar filtros</button>
+        {% if document_type or document_number or transaction_date %}
+          <a class="btn btn--secondary" href="{% url 'persons:activity-log' %}">
+            Limpiar
+          </a>
+        {% endif %}
+      </form>
+
+      {% if logs %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Acción</th>
+                <th>Detalle</th>
+                <th>Pregunta</th>
+                <th>Respuesta</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in logs %}
+                <tr>
+                  <td>{{ log.created_at|date:"d/m/Y H:i" }}</td>
+                  <td>
+                    <span class="log-action">{{ log.get_action_display }}</span>
+                  </td>
+                  <td>{{ log.details }}</td>
+                  <td>{{ log.question|default:"-" }}</td>
+                  <td>{{ log.response|default:"-" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <strong>Sin actividad</strong>
+          Las operaciones aparecerán aquí.
+        </div>
+      {% endif %}
+
+      {% if is_paginated %}
+        <nav class="pagination" aria-label="Paginación">
+          {% if page_obj.has_previous %}
+            <a
+              class="btn btn--secondary"
+              href="?page={{ page_obj.previous_page_number }}"
+            >Anterior</a>
+          {% endif %}
+          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a
+              class="btn btn--secondary"
+              href="?page={{ page_obj.next_page_number }}"
+            >Siguiente</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}

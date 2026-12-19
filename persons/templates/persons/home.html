@@ -1,0 +1,160 @@
+{% extends 'persons/base.html' %}
+
+{% block content %}
+  <section class="dashboard">
+    <article class="hero-panel">
+      <div class="hero-panel__content">
+        <p class="hero-panel__eyebrow">Centro de gestión</p>
+        <h2>Gestiona la información personal desde un solo lugar</h2>
+        <p>
+          Registra, consulta y actualiza datos con una experiencia clara,
+          segura y organizada.
+        </p>
+        <div class="hero-panel__actions">
+          <a class="btn" href="{{ service_create_url }}">
+            Registrar persona
+          </a>
+          <a
+            class="btn btn--secondary"
+            href="{{ service_consult_url }}"
+          >
+            Buscar personas
+          </a>
+        </div>
+      </div>
+      <div class="hero-panel__visual" aria-hidden="true">
+        <span class="hero-panel__ring hero-panel__ring--one"></span>
+        <span class="hero-panel__ring hero-panel__ring--two"></span>
+        <span class="hero-panel__icon">GD</span>
+      </div>
+    </article>
+
+    <section class="stats-grid" aria-label="Resumen del sistema">
+      <article class="stat-card">
+        <span class="stat-card__icon" aria-hidden="true">👥</span>
+        <div>
+          <strong>{{ person_total }}</strong>
+          <span>Personas registradas</span>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__icon" aria-hidden="true">≡</span>
+        <div>
+          <strong>{{ log_total }}</strong>
+          <span>Operaciones realizadas</span>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__icon" aria-hidden="true">✓</span>
+        <div>
+          <strong>Base activa</strong>
+          <span>Información almacenada</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel dashboard-panel">
+        <header class="panel__header">
+          <h2>Acciones rápidas</h2>
+          <p>Accede directamente a las funciones principales.</p>
+        </header>
+        <div class="panel__body quick-actions">
+          <a
+            class="quick-action"
+            href="{{ service_create_url }}"
+          >
+            <span aria-hidden="true">＋</span>
+            <div><strong>Registrar persona</strong><small>Agregar nuevos datos</small></div>
+          </a>
+          <a
+            class="quick-action"
+            href="{{ service_consult_url }}"
+          >
+            <span aria-hidden="true">⌕</span>
+            <div><strong>Buscar datos</strong><small>Localizar personas registradas</small></div>
+          </a>
+          <a
+            class="quick-action"
+            href="{{ service_rag_url }}"
+          >
+            <span aria-hidden="true">◉</span>
+            <div><strong>Consulta con IA</strong><small>Preguntar en lenguaje natural</small></div>
+          </a>
+          <a
+            class="quick-action"
+            href="{{ service_log_url }}"
+          >
+            <span aria-hidden="true">≡</span>
+            <div><strong>Ver historial</strong><small>Revisar actividad reciente</small></div>
+          </a>
+        </div>
+      </article>
+
+      <article class="panel dashboard-panel">
+        <header class="panel__header">
+          <h2>Registros recientes</h2>
+          <p>Últimas personas agregadas al sistema.</p>
+        </header>
+        <div class="panel__body">
+          {% if recent_persons %}
+            <div class="recent-list">
+              {% for person in recent_persons %}
+                <div class="recent-list__item">
+                  <span class="recent-list__avatar" aria-hidden="true">
+                    {{ person.first_name|first|upper }}
+                  </span>
+                  <div>
+                    <strong>{{ person.full_name }}</strong>
+                    <small>
+                      {{ person.get_document_type_display }} ·
+                      {{ person.document_number }}
+                    </small>
+                  </div>
+                  <time datetime="{{ person.created_at|date:'c' }}">
+                    {{ person.created_at|date:"d/m/Y" }}
+                  </time>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <strong>Sin registros todavía</strong>
+              Crea la primera persona para comenzar.
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    </section>
+
+    <article class="panel dashboard-panel dashboard-panel--wide">
+      <header class="panel__header">
+        <h2>Actividad reciente</h2>
+        <p>Resumen de las operaciones realizadas en la aplicación.</p>
+      </header>
+      <div class="panel__body">
+        {% if recent_logs %}
+          <div class="activity-list">
+            {% for log in recent_logs %}
+              <div class="activity-list__item">
+                <span class="activity-list__dot" aria-hidden="true"></span>
+                <div>
+                  <strong>{{ log.get_action_display }}</strong>
+                  <span>{{ log.details }}</span>
+                </div>
+                <time datetime="{{ log.created_at|date:'c' }}">
+                  {{ log.created_at|date:"d/m/Y H:i" }}
+                </time>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <strong>Sin actividad</strong>
+            Las operaciones aparecerán aquí.
+          </div>
+        {% endif %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

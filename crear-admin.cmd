@@ -1,0 +1,18 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+where python >nul 2>nul
+if errorlevel 1 (
+    echo No se encontro Python en PATH.
+    pause
+    exit /b 1
+)
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0crear-admin.ps1" %*
+set "exitCode=%errorlevel%"
+
+if not "%exitCode%"=="0" (
+    pause
+)
+exit /b %exitCode%

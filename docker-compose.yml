@@ -1,0 +1,153 @@
+x-django-environment: &django-environment
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-change-this}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,app,create-service,modify-service,consult-service,delete-service,log-service,rag-service}
+  DB_HOST: db
+  DB_NAME: ${DB_NAME:-crud}
+  DB_USER: ${DB_USER:-crud}
+  DB_PASSWORD: ${DB_PASSWORD:-crud}
+  DB_PORT: "5432"
+  MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+  MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+  MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-common}
+  N8N_EDITOR_URL: ${N8N_EDITOR_URL:-https://n8n.io/}
+  N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+  N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:-}
+  N8N_API_TOKEN: ${N8N_API_TOKEN:-}
+  N8N_TIMEOUT: ${N8N_TIMEOUT:-10}
+  SERVICE_HOME_URL: http://localhost:8000/
+  SERVICE_CREATE_URL: http://localhost:8001/crear/
+  SERVICE_MODIFY_URL: http://localhost:8002/modificar/
+  SERVICE_CONSULT_URL: http://localhost:8003/consultar/
+  SERVICE_DELETE_URL: http://localhost:8004/borrar/
+  SERVICE_LOG_URL: http://localhost:8005/log/
+  SERVICE_RAG_URL: http://localhost:8006/lenguaje-natural/
+
+x-django-service: &django-service
+  build: .
+  depends_on:
+    db:
+      condition: service_healthy
+  volumes:
+    - .:/app
+    - media_data:/app/media
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-crud}
+      POSTGRES_USER: ${DB_USER:-crud}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-crud}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-crud} -d ${DB_NAME:-crud}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    <<: *django-service
+    command: >
+      sh -c "python manage.py migrate &&
+      python manage.py runserver 0.0.0.0:8000"
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: main
+      LOGIN_REDIRECT_URL: http://localhost:8000/
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/accounts/login/', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  create-service:
+    <<: *django-service
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: create
+      LOGIN_REDIRECT_URL: http://localhost:8001/crear/
+    ports:
+      - "8001:8000"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  modify-service:
+    <<: *django-service
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: modify
+      LOGIN_REDIRECT_URL: http://localhost:8002/modificar/
+    ports:
+      - "8002:8000"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  consult-service:
+    <<: *django-service
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: consult
+      LOGIN_REDIRECT_URL: http://localhost:8003/consultar/
+    ports:
+      - "8003:8000"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  delete-service:
+    <<: *django-service
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: delete
+      LOGIN_REDIRECT_URL: http://localhost:8004/borrar/
+    ports:
+      - "8004:8000"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  log-service:
+    <<: *django-service
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: log
+      LOGIN_REDIRECT_URL: http://localhost:8005/log/
+    ports:
+      - "8005:8000"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  rag-service:
+    <<: *django-service
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      <<: *django-environment
+      SERVICE_MODE: rag
+      LOGIN_REDIRECT_URL: http://localhost:8006/lenguaje-natural/
+    ports:
+      - "8006:8000"
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  media_data:

@@ -1,0 +1,55 @@
+{% if persons %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo documento</th>
+          <th>Nro. documento</th>
+          <th>Primer nombre</th>
+          <th>Segundo nombre</th>
+          <th>Apellidos</th>
+          <th>Fecha nacimiento</th>
+          <th>Género</th>
+          <th>Correo electrónico</th>
+          <th>Celular</th>
+          {% if mode != 'consult' %}<th>Acciones</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for person in persons %}
+          <tr>
+            <td>{{ person.get_document_type_display }}</td>
+            <td>{{ person.document_number }}</td>
+            <td>{{ person.first_name }}</td>
+            <td>{{ person.second_name|default:"-" }}</td>
+            <td>{{ person.last_names }}</td>
+            <td>{{ person.birth_date|date:"d/m/Y" }}</td>
+            <td>{{ person.get_gender_display }}</td>
+            <td>{{ person.email }}</td>
+            <td>{{ person.mobile }}</td>
+            {% if mode == 'modify' %}
+              <td>
+                <a
+                  class="table-link"
+                  href="{% url 'persons:person-update' person.pk %}"
+                >Editar</a>
+              </td>
+            {% elif mode == 'delete' %}
+              <td>
+                <a
+                  class="table-link table-link--danger"
+                  href="{% url 'persons:person-delete' person.pk %}"
+                >Borrar</a>
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <strong>No hay resultados</strong>
+    No se encontraron personas con los criterios actuales.
+  </div>
+{% endif %}
