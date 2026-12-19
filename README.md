@@ -324,6 +324,17 @@ CRUD/
 
 ## Solución de problemas
 
+### Vercel responde `no such table: django_site`
+
+El despliegue necesita una base PostgreSQL persistente y migraciones ejecutadas.
+
+1. Define `DATABASE_URL` o `POSTGRES_URL` en las variables de entorno de Vercel.
+2. Asegúrate de que `vercel.json` esté en la raíz del proyecto.
+3. Redespliega para ejecutar el `buildCommand` de migraciones.
+
+No uses SQLite en Vercel: `/tmp/db.sqlite3` no es persistente entre
+invocaciones.
+
 ### Microsoft responde `AADSTS50014`
 
 El ID de aplicación está vacío o no se cargó. Ejecuta
