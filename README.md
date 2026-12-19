@@ -335,6 +335,14 @@ El despliegue necesita una base PostgreSQL persistente y migraciones ejecutadas.
 No uses SQLite en Vercel: `/tmp/db.sqlite3` no es persistente entre
 invocaciones.
 
+### Conectar Neon PostgreSQL
+
+Define `DATABASE_URL` con la URL de Neon. La URL debe conservar
+`sslmode=require` y `channel_binding=require`.
+
+Para desarrollo local, el proyecto carga automáticamente el archivo `.env`.
+No copies la URL real en `README.md`, código fuente o commits.
+
 ### Microsoft responde `AADSTS50014`
 
 El ID de aplicación está vacío o no se cargó. Ejecuta
